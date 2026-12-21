@@ -59,13 +59,9 @@ listed VFM-based competitors, while exceeding the best single frozen expert on e
 ## 💡 Method
 
 <p align="center">
-  <img src="assets/figures/overview_a.svg" alt="Composition and orchestration of frozen experts" width="100%">
+  <img src="assets/figures/overview.svg" alt="Overview of COVE" width="100%">
 </p>
-<p align="center"><sub>(a) Synergy Composers augment three frozen experts into K = 6 raw/composite candidates, routed per task and token.</sub></p>
-<p align="center">
-  <img src="assets/figures/overview_b.svg" alt="Counterfactual Credit Assignment" width="70%">
-</p>
-<p align="center"><sub>(b) Training-only Counterfactual Credit Assignment: leave-one-out loss gaps measured with deterministic routing supervise the perturbed routing through the deficit-weighted L<sub>cf</sub>.</sub></p>
+<p align="center"><sub><b>Left:</b> Synergy Composers augment three frozen experts into K = 6 raw/composite candidates, routed per task and token. <b>Right:</b> training-only Counterfactual Credit Assignment, where leave-one-out loss gaps measured with deterministic routing supervise the perturbed routing through the deficit-weighted L<sub>cf</sub>.</sub></p>
 
 - **Frozen experts.** SAM-B/16, DINOv2-reg-B/14, and V-JEPA 2.1-B/16 (260M frozen parameters) are resized to a common
   32×32 token grid, and their block-3/6/9/12 features are aligned to d = 768.
