@@ -43,8 +43,8 @@ Our contributions:
 
 ## 🔥 News
 
-- COVE is accepted to **AAAI 2027**.
-- Code is released.
+- **[2026.12.22]** Code is released.
+- **[2026.12.02]** COVE is accepted to **AAAI 2027**.
 
 ## 📝 Abstract
 
