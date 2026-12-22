@@ -17,6 +17,7 @@
 
 [![Paper](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](assets/paper/COVE_AAAI2027.pdf)
 [![Supplementary](https://img.shields.io/badge/Supplementary-PDF-green.svg)](assets/paper/COVE_AAAI2027_supplementary.pdf)
+[![Project Page](https://img.shields.io/badge/Project_Page-blue.svg)](https://donghyun99.github.io/COVE/)
 
 </div>
 
