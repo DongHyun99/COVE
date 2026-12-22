@@ -28,9 +28,9 @@ representations that vision foundation models already provide? **COVE** (**C**om
 their features.
 
 <p align="center">
-  <img src="assets/figures/teaser.svg" alt="Complementary strengths of frozen VFM experts across dense tasks" width="60%">
+  <img src="assets/figures/overview.svg" alt="Overview of COVE" width="100%">
 </p>
-<p align="center"><sub>Frozen VFMs have complementary strengths across dense tasks. COVE surpasses every expert on every task on both datasets while training only orchestration and prediction modules.</sub></p>
+<p align="center"><sub><b>Left:</b> Synergy Composers augment three frozen experts into K = 6 raw/composite candidates, routed per task and token. <b>Right:</b> training-only Counterfactual Credit Assignment, where leave-one-out loss gaps measured with deterministic routing supervise the perturbed routing through the deficit-weighted L<sub>cf</sub>.</sub></p>
 
 Our contributions:
 
@@ -60,24 +60,6 @@ Router. To prevent this collapse, COVE combines Gaussian logit perturbation for 
 supervision weighted by detached routing deficits. On NYUD-v2 and PASCAL-Context, COVE matches or surpasses
 ViT-L-based methods on most tasks using a smaller frozen encoder pool and roughly half the inference MACs of the
 listed VFM-based competitors, while exceeding the best single frozen expert on every task.
-
-## 💡 Method
-
-<p align="center">
-  <img src="assets/figures/overview.svg" alt="Overview of COVE" width="100%">
-</p>
-<p align="center"><sub><b>Left:</b> Synergy Composers augment three frozen experts into K = 6 raw/composite candidates, routed per task and token. <b>Right:</b> training-only Counterfactual Credit Assignment, where leave-one-out loss gaps measured with deterministic routing supervise the perturbed routing through the deficit-weighted L<sub>cf</sub>.</sub></p>
-
-- **Frozen experts.** SAM-B/16, DINOv2-reg-B/14, and V-JEPA 2.1-B/16 (260M frozen parameters) are resized to a common
-  32×32 token grid, and their block-3/6/9/12 features are aligned to d = 768.
-- **Synergy Composers.** One composer per expert pair. Its state is initialized from concatenated block-3 features
-  and refined by expert-axis cross-attention over blocks 6/9/12. Three experts give K = 6 raw + composite candidates.
-- **Task-Conditioned Router.** A lightweight 3-layer ViT encodes image patches together with a task instruction
-  (all-mpnet-base-v2). The router then weights the K candidates per task and per token.
-- **Counterfactual Credit Assignment (training only).** Gaussian noise on the routing logits (σ₀ = 1, cosine-decayed)
-  drives exploration. Every other step, leave-one-out loss gaps measured with the deterministic routing give a target
-  distribution, which supervises the perturbed routing through the deficit-weighted loss L_cf. CCA adds no inference
-  cost.
 
 ## 📊 Main Results
 
