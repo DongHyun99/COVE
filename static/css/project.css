@@ -1,0 +1,197 @@
+/* Page-specific styles on top of the Academic Project Page Template. */
+
+:root {
+  --primary-color: #3b6fd8;
+  --primary-hover: #2f5bb8;
+  --cove-teal: #2fd6a7;
+  --cove-sky: #6cc8f5;
+  --cove-lavender: #a9b5f5;
+}
+
+.hero-logo {
+  width: 72%;
+  max-width: 760px;
+  height: auto;
+  display: block;
+  margin: 0 auto 1.25rem;
+}
+
+.tldr {
+  font-size: 1.15rem;
+  line-height: 1.7;
+  max-width: 900px;
+  margin: 1.5rem auto 0;
+}
+
+.figure-block {
+  margin: 1.5rem 0;
+}
+
+.figure-block img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.figure-block.narrow img {
+  width: 62%;
+}
+
+.figure-caption {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-top: 0.75rem;
+}
+
+.question-callout {
+  border-left: 4px solid var(--primary-color);
+  background: var(--background-secondary);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.component-card {
+  height: 100%;
+  border: 1px solid var(--border-color);
+  border-top: 4px solid var(--primary-color);
+  border-radius: var(--border-radius);
+  padding: 1.25rem;
+  background: var(--background-primary);
+}
+
+.component-card.composer { border-top-color: var(--cove-sky); }
+.component-card.router { border-top-color: var(--cove-teal); }
+.component-card.cca { border-top-color: var(--cove-lavender); }
+
+.component-card h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.stat {
+  flex: 1 1 180px;
+  max-width: 240px;
+  text-align: center;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 1rem;
+}
+
+.stat .value {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--primary-color);
+  line-height: 1.2;
+}
+
+.stat .label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.results-table-wrapper {
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+table.results-table {
+  width: 100%;
+  font-size: 0.85rem;
+  border-collapse: collapse;
+}
+
+table.results-table th,
+table.results-table td {
+  padding: 0.4rem 0.5rem;
+  text-align: center;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border-color);
+}
+
+table.results-table th:first-child,
+table.results-table td:first-child {
+  text-align: left;
+}
+
+table.results-table thead th {
+  border-bottom: 2px solid var(--text-primary);
+}
+
+table.results-table tr.group td {
+  background: var(--background-accent);
+  font-weight: 600;
+  font-style: italic;
+  text-align: left;
+}
+
+table.results-table tr.ours td {
+  background: #eff6ff;
+  font-weight: 700;
+}
+
+table.results-table tr.reference td {
+  color: var(--text-secondary);
+}
+
+table.results-table.compact td:first-child {
+  white-space: normal;
+}
+
+.table-note {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.takeaway-list li {
+  margin-bottom: 0.75rem;
+}
+
+.teaser .hero-body {
+  padding-top: 0;
+}
+
+.venue {
+  display: inline-block;
+  margin-top: 1rem;
+  font-size: 1.25rem;
+}
+
+.side-by-side > .column {
+  min-width: 0;
+}
+
+.side-by-side img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+h1.title.publication-title {
+  font-family: 'Google Sans', sans-serif !important;
+  font-size: 2.4rem !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+}
+
+@media screen and (max-width: 768px) {
+  h1.title.publication-title {
+    font-size: 1.7rem !important;
+  }
+  .hero-logo,
+  .figure-block.narrow img {
+    width: 100%;
+  }
+}

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="title" content="COVE: Learning to Orchestrate Vision Foundation Models for Multi-Task Dense Prediction">
+  <meta name="description" content="COVE keeps SAM, DINOv2, and V-JEPA 2.1 frozen and learns only how to compose and route their representations for multi-task dense prediction.">
+  <meta name="keywords" content="COVE, multi-task dense prediction, vision foundation models, frozen experts, routing, mixture of experts, counterfactual credit assignment, NYUD-v2, PASCAL-Context, AAAI 2027">
+  <meta name="author" content="Donghyun Han, Yuseok Bae, Jung Uk Kim, Hyung-Il Kim">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="COVE: Learning to Orchestrate Vision Foundation Models for Multi-Task Dense Prediction">
+  <meta property="og:description" content="Keep every vision foundation model frozen and learn only how to compose and route them, per task and per token.">
+  <meta property="og:url" content="https://donghyun99.github.io/COVE/">
+  <meta property="og:image" content="https://donghyun99.github.io/COVE/assets/social_preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="COVE: Learning to Orchestrate Vision Foundation Models for Multi-Task Dense Prediction">
+  <meta name="twitter:description" content="Keep every vision foundation model frozen and learn only how to compose and route them, per task and per token.">
+  <meta name="twitter:image" content="https://donghyun99.github.io/COVE/assets/social_preview.png">
+
+  <meta name="citation_title" content="Learning to Orchestrate Vision Foundation Models for Multi-Task Dense Prediction">
+  <meta name="citation_author" content="Han, Donghyun">
+  <meta name="citation_author" content="Bae, Yuseok">
+  <meta name="citation_author" content="Kim, Jung Uk">
+  <meta name="citation_author" content="Kim, Hyung-Il">
+  <meta name="citation_publication_date" content="2027">
+  <meta name="citation_conference_title" content="AAAI Conference on Artificial Intelligence">
+  <meta name="citation_pdf_url" content="https://donghyun99.github.io/COVE/assets/paper/COVE_AAAI2027.pdf">
+
+  <title>COVE: Learning to Orchestrate Vision Foundation Models for Multi-Task Dense Prediction</title>
+  <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
+  <link rel="apple-touch-icon" href="static/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/project.css">
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+</head>
+<body>
+
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <main id="main-content">
+
+  <!-- Title, authors, links -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <img src="assets/figures/thumbnail_light.png" alt="COVE: Composition and Orchestration of Vision Experts" class="hero-logo">
+            <h1 class="title is-1 publication-title">Learning to Orchestrate Vision Foundation Models for Multi-Task Dense Prediction</h1>
+
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><a href="https://donghyun99.github.io/cv/" target="_blank">Donghyun Han</a><sup>1</sup>,</span>
+              <span class="author-block">Yuseok Bae<sup>1</sup>,</span>
+              <span class="author-block">Jung Uk Kim<sup>2*</sup>,</span>
+              <span class="author-block">Hyung-Il Kim<sup>3*</sup></span>
+            </div>
+
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><sup>1</sup>ETRI, South Korea</span>
+              <span class="author-block"><sup>2</sup>Kyung Hee University, South Korea</span>
+              <span class="author-block"><sup>3</sup>Chonnam National University, South Korea</span>
+              <br>
+              <span class="venue"><b>AAAI 2027</b></span>
+              <span class="eql-cntrb"><small><br><sup>*</sup>Corresponding authors</small></span>
+            </div>
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <span class="link-block">
+                  <a href="assets/paper/COVE_AAAI2027.pdf" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                    <span>Paper</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="assets/paper/COVE_AAAI2027_supplementary.pdf" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                    <span>Supplementary</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://github.com/DongHyun99/COVE" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fab fa-github"></i></span>
+                    <span>Code</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Teaser + TL;DR -->
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <div class="hero-body">
+        <div class="figure-block narrow">
+          <img src="assets/figures/experts_radar.svg" alt="Complementary strengths of SAM, DINOv2, and V-JEPA 2.1 across dense tasks, with COVE above every expert">
+        </div>
+        <p class="tldr has-text-centered">
+          Frozen vision foundation models are strong at <b>different</b> dense tasks. Instead of fine-tuning or distilling a backbone,
+          <b>COVE</b> keeps every expert frozen and learns only <b>how to compose and route</b> their representations, per task and per token.
+          It surpasses <b>every single expert on every task</b> on NYUD-v2 and PASCAL-Context.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Vision foundation models (VFMs) exhibit complementary strengths shaped by their pretraining objectives. Yet prevailing
+              methods for multi-task dense prediction still train an entire backbone, either by fine-tuning it under multi-task
+              supervision or by distilling multiple VFMs in an additional stage. We ask whether downstream learning can instead
+              compose the frozen representations already available in foundation models. Dense tasks require composite
+              representations that no individual expert provides alone. Realizing them is difficult: simple fusion yields only
+              marginal gains over the best single expert, while learned routing tends to collapse toward candidates that are strong
+              at initialization, starving newly initialized composers of training signal. We present COVE, which constructs pairwise
+              composite candidates through Synergy Composers and routes among raw and composite candidates with a Task-Conditioned
+              Router. To prevent this collapse, COVE combines Gaussian logit perturbation for exploration with counterfactual
+              supervision weighted by detached routing deficits. On NYUD-v2 and PASCAL-Context, COVE matches or surpasses
+              ViT-L-based methods on most tasks using a smaller frozen encoder pool and roughly half the inference MACs of the
+              listed VFM-based competitors, while exceeding the best single frozen expert on every task.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Motivation -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">Adapt a Backbone, or Orchestrate Experts?</h2>
+      <div class="content has-text-justified">
+        <p>
+          Conventional multi-task methods fine-tune a large backbone under multi-task supervision, and recent approaches distill
+          several VFMs into one student. Both add substantial training cost, and a distilled student only <i>approximates</i> the
+          experts it learned from. Yet diverse visual representations are already available from large-scale pretraining:
+          SAM localizes fine structure, DINOv2 captures semantics, and V-JEPA 2.1 encodes geometry.
+        </p>
+      </div>
+      <div class="question-callout has-text-centered">
+        Must downstream multi-task learning still adapt a backbone, or can it learn only how to compose frozen experts?
+      </div>
+      <div class="content has-text-justified">
+        <p>
+          Orchestration is harder than it looks. Static fusion (averaging or concatenation) gains only marginally over the best
+          single expert, and learned routing <b>collapses</b>: frozen experts cannot adapt to compensate for poor early decisions, so
+          candidates that are strong at initialization attract the routing weight and the gradients, starving newly initialized
+          composers of training signal.
+        </p>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="value">+9.74%</div><div class="label">∆E over the best frozen expert per task on NYUD-v2</div></div>
+        <div class="stat"><div class="value">260M</div><div class="label">frozen encoder parameters: no fine-tuning, distillation, or extra pretraining</div></div>
+        <div class="stat"><div class="value">~½</div><div class="label">the inference MACs of AM-RADIO and SAK (538G vs. 970G / 1018G on NYUD-v2)</div></div>
+        <div class="stat"><div class="value">59.31%</div><div class="label">routing–target top-1 agreement with CCA, up from 42.00% (NYUD-v2 val)</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">Method</h2>
+      <div class="figure-block">
+        <img src="assets/figures/overview.svg" alt="Overview of COVE" loading="lazy">
+        <p class="figure-caption">
+          <b>Left:</b> Synergy Composers augment three frozen experts into K = 6 raw and composite candidates, which a
+          Task-Conditioned Router aggregates per task and per token. <b>Right:</b> training-only Counterfactual Credit Assignment
+          turns leave-one-out loss gaps into a target distribution that supervises the perturbed routing.
+        </p>
+      </div>
+      <div class="columns is-multiline">
+        <div class="column is-one-third">
+          <div class="component-card composer">
+            <h3>Synergy Composer</h3>
+            <p>
+              One composer per expert pair builds a composite representation that neither expert provides alone. Its state starts from
+              the concatenated block-3 features and is refined at deeper blocks by <b>expert-axis cross-attention</b>: each token
+              attends only to its two co-located expert tokens, so composition costs O(N) instead of O(N²). A depthwise-convolution
+              FFN restores local spatial context.
+            </p>
+          </div>
+        </div>
+        <div class="column is-one-third">
+          <div class="component-card router">
+            <h3>Task-Conditioned Router</h3>
+            <p>
+              A lightweight three-layer ViT jointly encodes image patches and sentence-embedded task instructions, and FiLM turns the
+              shared image tokens into one query per task. Each query scores the K candidates at its own location by a dot product,
+              and the orchestrated feature is their convex combination, decoded by a task-specific head.
+            </p>
+          </div>
+        </div>
+        <div class="column is-one-third">
+          <div class="component-card cca">
+            <h3>Counterfactual Credit Assignment</h3>
+            <p>
+              Gaussian logit perturbation explores the candidates. For supervision, each candidate is masked in turn, and the
+              resulting loss gap measures its contribution. The gaps form a target distribution, and only candidates whose contribution
+              <b>exceeds their routing weight</b> are penalized. Only the decoder is re-run, and nothing changes at inference.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">Comparison with State of the Art</h2>
+      <div class="content has-text-justified">
+        <p>
+          COVE uses three frozen ViT-B experts (SAM-B/16, DINOv2-B/14, and V-JEPA 2.1-B/16) and trains only alignment layers,
+          composers, the router, decoders, and task heads. Conventional methods use trainable ViT-L backbones.
+        </p>
+      </div>
+
+      <h3 class="title is-5">PASCAL-Context</h3>
+      <div class="results-table-wrapper">
+        <table class="results-table">
+          <thead>
+            <tr><th>Method</th><th>Enc.<br>(M)</th><th>Params<br>(M)</th><th>MACs<br>(G)</th><th>Semseg<br>mIoU↑</th><th>Parsing<br>mIoU↑</th><th>Saliency<br>maxF↑</th><th>Normal<br>mErr↓</th><th>Boundary<br>odsF↑</th></tr>
+          </thead>
+          <tbody>
+            <tr class="group"><td colspan="9">Conventional multi-task methods (ViT-L)</td></tr>
+            <tr><td>PAD-Net</td><td>304</td><td>340</td><td>871</td><td>78.01</td><td>67.12</td><td>79.21</td><td>14.37</td><td>72.60</td></tr>
+            <tr><td>MTI-Net</td><td>304</td><td>851</td><td>774</td><td>78.31</td><td>67.40</td><td>84.75</td><td>14.67</td><td>73.00</td></tr>
+            <tr><td>ATRC</td><td>304</td><td>330</td><td>773</td><td>77.11</td><td>66.84</td><td>81.20</td><td>14.23</td><td>72.10</td></tr>
+            <tr><td>InvPT</td><td>304</td><td>423</td><td>672</td><td>79.03</td><td>67.61</td><td>84.81</td><td>14.15</td><td>73.00</td></tr>
+            <tr><td>InvPT++</td><td>304</td><td>421</td><td>667</td><td>80.22</td><td>69.12</td><td>84.74</td><td>13.73</td><td>74.20</td></tr>
+            <tr><td>TaskPrompter</td><td>395</td><td>401</td><td>497</td><td>80.89</td><td>68.89</td><td>84.83</td><td>13.72</td><td>73.50</td></tr>
+            <tr><td>TaskExpert</td><td>304</td><td>420</td><td>622</td><td>80.64</td><td>69.42</td><td>84.87</td><td>13.56</td><td>73.30</td></tr>
+            <tr><td>BFCI</td><td>304</td><td>477</td><td>645</td><td>80.64</td><td>70.06</td><td>84.64</td><td>13.82</td><td>72.96</td></tr>
+            <tr><td>3D-aware</td><td>430</td><td>430</td><td>670</td><td>79.53</td><td>69.12</td><td>84.94</td><td>13.53</td><td>74.00</td></tr>
+            <tr><td>TSP</td><td>304</td><td>423</td><td>2159</td><td>81.48</td><td>70.64</td><td>84.86</td><td>13.69</td><td>74.80</td></tr>
+            <tr><td>MLoRE</td><td>304</td><td>407</td><td>827</td><td>81.41</td><td>70.52</td><td>84.90</td><td>13.51</td><td>75.42</td></tr>
+            <tr><td>TaskDiffusion</td><td>306</td><td>476</td><td>1008</td><td>81.58</td><td>71.30</td><td>85.05</td><td>13.43</td><td>76.07</td></tr>
+            <tr><td>AM-RADIO</td><td>320</td><td>372</td><td>1141</td><td>81.11</td><td>71.50</td><td><b>85.17</b></td><td>13.49</td><td>74.80</td></tr>
+            <tr><td>SAK</td><td>354</td><td>406</td><td>1193</td><td>84.01</td><td><b>76.99</b></td><td>84.65</td><td>13.82</td><td>76.27</td></tr>
+            <tr class="group"><td colspan="9">Frozen vision foundation model baselines (ViT-B)</td></tr>
+            <tr><td>SAM-B/16</td><td>87</td><td>181</td><td>287</td><td>69.40</td><td>65.47</td><td>82.32</td><td>15.54</td><td>78.78</td></tr>
+            <tr><td>DINOv2-B/14</td><td>87</td><td>181</td><td>282</td><td>82.58</td><td>74.22</td><td>79.09</td><td>17.60</td><td>74.43</td></tr>
+            <tr><td>V-JEPA 2.1-B/16</td><td>86</td><td>181</td><td>282</td><td>80.50</td><td>74.38</td><td>81.15</td><td>15.98</td><td>79.31</td></tr>
+            <tr class="ours"><td>COVE-B3/16</td><td>260 (frozen)</td><td>405</td><td>576</td><td>84.64</td><td>76.99</td><td>84.11</td><td>13.07</td><td>83.72</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="title is-5">NYUD-v2</h3>
+      <div class="results-table-wrapper">
+        <table class="results-table">
+          <thead>
+            <tr><th>Method</th><th>Enc.<br>(M)</th><th>Params<br>(M)</th><th>MACs<br>(G)</th><th>Semseg<br>mIoU↑</th><th>Depth<br>RMSE↓</th><th>Normal<br>mErr↓</th><th>Boundary<br>odsF↑</th></tr>
+          </thead>
+          <tbody>
+            <tr class="group"><td colspan="8">Conventional multi-task methods (ViT-L)</td></tr>
+            <tr><td>InvPT</td><td>304</td><td>402</td><td>601</td><td>53.56</td><td>0.5183</td><td>19.04</td><td>78.10</td></tr>
+            <tr><td>InvPT++</td><td>304</td><td>400+</td><td>540+</td><td>53.85</td><td>0.5096</td><td>18.67</td><td>78.10</td></tr>
+            <tr><td>TaskPrompter</td><td>492</td><td>513</td><td>840</td><td>55.30</td><td>0.5152</td><td>18.47</td><td>78.20</td></tr>
+            <tr><td>TaskExpert</td><td>304</td><td>400+</td><td>560+</td><td>55.35</td><td>0.5157</td><td>18.54</td><td>78.40</td></tr>
+            <tr><td>BFCI</td><td>304</td><td>400+</td><td>580+</td><td>55.51</td><td>0.4930</td><td>18.47</td><td>78.22</td></tr>
+            <tr><td>3D-aware</td><td>304</td><td>409</td><td>600+</td><td>54.87</td><td>0.5006</td><td>18.55</td><td>78.30</td></tr>
+            <tr><td>TSP</td><td>304</td><td>402</td><td>1697</td><td>55.39</td><td>0.4961</td><td>18.44</td><td>77.50</td></tr>
+            <tr><td>MLoRE</td><td>304</td><td>551</td><td>1406</td><td>55.96</td><td>0.5076</td><td>18.33</td><td>78.43</td></tr>
+            <tr><td>TaskDiffusion</td><td>307</td><td>750</td><td>1920</td><td>56.66</td><td>0.5033</td><td>18.13</td><td>78.89</td></tr>
+            <tr><td>AM-RADIO</td><td>320</td><td>362</td><td>970</td><td>59.32</td><td>0.4698</td><td>17.46</td><td>79.41</td></tr>
+            <tr><td>SAK</td><td>352</td><td>394</td><td>1018</td><td>63.18</td><td>0.4313</td><td><b>16.25</b></td><td>79.43</td></tr>
+            <tr class="group"><td colspan="8">Frozen vision foundation model baselines (ViT-B)</td></tr>
+            <tr><td>SAM-B/16</td><td>87</td><td>163</td><td>254</td><td>38.70</td><td>0.6636</td><td>20.92</td><td>73.18</td></tr>
+            <tr><td>DINOv2-B/14</td><td>87</td><td>163</td><td>249</td><td>59.35</td><td>0.4980</td><td>18.78</td><td>67.73</td></tr>
+            <tr><td>V-JEPA 2.1-B/16</td><td>86</td><td>163</td><td>249</td><td>53.54</td><td>0.4750</td><td>18.12</td><td>72.03</td></tr>
+            <tr class="group"><td colspan="8">Larger frozen single-expert controls (ViT-L)</td></tr>
+            <tr><td>DINOv2-L</td><td>304</td><td>328</td><td>364</td><td>60.97</td><td>0.4876</td><td>18.68</td><td>72.38</td></tr>
+            <tr><td>SAM-L</td><td>305</td><td>329</td><td>396</td><td>41.64</td><td>0.6448</td><td>20.08</td><td>76.42</td></tr>
+            <tr><td>V-JEPA 2.1-L</td><td>305</td><td>329</td><td>362</td><td>57.86</td><td>0.4285</td><td>17.32</td><td>74.28</td></tr>
+            <tr class="ours"><td>COVE-B3/16</td><td>260 (frozen)</td><td>386</td><td>538</td><td>64.10</td><td>0.4179</td><td>16.49</td><td>80.46</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="content">
+        <ul>
+          <li><b>Best or tied-best on four of five PASCAL-Context tasks</b>, and best on three of four NYUD-v2 tasks, with all encoders frozen.</li>
+          <li><b>Roughly half the inference MACs</b> of the VFM-based competitors AM-RADIO and SAK on both datasets.</li>
+          <li><b>Gains come from composition, not any single representation:</b> COVE exceeds every frozen expert on every task, and on NYUD-v2 it also beats each larger ViT-L single-expert control with fewer encoder parameters.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ablations -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">What Makes Orchestration Work?</h2>
+      <div class="content has-text-justified">
+        <p>
+          On NYUD-v2, the Task-Conditioned Router and the Synergy Composer each bring clear gains over static fusion, and
+          together they reach ∆E = +8.12%. Neither perturbation nor counterfactual supervision suffices alone. Combined as CCA, they give the
+          highest aggregate gain. Utilization-balancing objectives help little or hurt, because they spread weight regardless of
+          whether a candidate is useful.
+        </p>
+      </div>
+      <div class="results-table-wrapper">
+        <table class="results-table compact">
+          <thead>
+            <tr><th>Setting (NYUD-v2, single runs)</th><th>Semseg↑</th><th>Depth↓</th><th>Normal↓</th><th>Boundary↑</th><th>∆m%↑</th><th>∆E%↑</th></tr>
+          </thead>
+          <tbody>
+            <tr class="reference"><td>Best expert per task (oracle)</td><td>59.35</td><td>0.4750</td><td>18.12</td><td>73.18</td><td>–</td><td>–</td></tr>
+            <tr class="reference"><td>Single-task baseline</td><td>60.98</td><td>0.4472</td><td>17.89</td><td>75.10</td><td>–</td><td>–</td></tr>
+            <tr class="group"><td colspan="7">Static fusion</td></tr>
+            <tr><td>Average</td><td>61.14</td><td>0.4452</td><td>17.54</td><td>75.26</td><td>0.72</td><td>3.83</td></tr>
+            <tr><td>Concatenation</td><td>62.03</td><td>0.4415</td><td>17.04</td><td>76.42</td><td>2.38</td><td>5.49</td></tr>
+            <tr class="group"><td colspan="7">Components</td></tr>
+            <tr><td>Router</td><td>62.62</td><td>0.4371</td><td>17.09</td><td>77.10</td><td>3.02</td><td>6.13</td></tr>
+            <tr><td>Router + L<sub>cf</sub></td><td>62.84</td><td>0.4353</td><td>17.12</td><td>78.04</td><td>3.48</td><td>6.60</td></tr>
+            <tr><td>Synergy Composer</td><td>63.08</td><td>0.4223</td><td>17.25</td><td>78.80</td><td>4.38</td><td>7.47</td></tr>
+            <tr><td>Router + Composer</td><td>63.27</td><td>0.4198</td><td>17.01</td><td>79.13</td><td>5.04</td><td>8.12</td></tr>
+            <tr><td>Router + Composer + L<sub>cf</sub></td><td>63.59</td><td><b>0.4174</b></td><td>16.82</td><td>79.60</td><td>5.73</td><td>8.80</td></tr>
+            <tr><td>Router + Composer + noise</td><td>63.24</td><td>0.4210</td><td>16.98</td><td>79.32</td><td>5.07</td><td>8.15</td></tr>
+            <tr class="ours"><td>COVE (Router + Composer + L<sub>cf</sub> + noise)</td><td>64.10</td><td>0.4179</td><td>16.49</td><td>80.46</td><td>6.66</td><td>9.74</td></tr>
+            <tr class="group"><td colspan="7">Alternative routing supervision (same router and composers)</td></tr>
+            <tr><td>Load balancing</td><td>63.50</td><td>0.4209</td><td>16.94</td><td>79.54</td><td>5.31</td><td>8.40</td></tr>
+            <tr><td>Uniform target</td><td>62.94</td><td>0.4214</td><td>17.04</td><td>78.24</td><td>4.48</td><td>7.55</td></tr>
+            <tr><td>Entropy regularization</td><td>62.83</td><td>0.4212</td><td>16.99</td><td>77.86</td><td>4.39</td><td>7.46</td></tr>
+            <tr class="group"><td colspan="7">Capacity-matched fusion (same frozen experts)</td></tr>
+            <tr><td>Task-specific fusion</td><td>63.50</td><td>0.4284</td><td>16.82</td><td>78.94</td><td>4.86</td><td>7.96</td></tr>
+            <tr><td>Shared fusion</td><td>62.45</td><td>0.4374</td><td>17.19</td><td>77.43</td><td>2.90</td><td>6.02</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="columns side-by-side">
+        <div class="column is-half">
+          <div class="results-table-wrapper">
+            <table class="results-table compact">
+              <thead><tr><th>Repeated runs, ∆E%</th><th>NYUD-v2 (4 seeds)</th><th>PASCAL (3 seeds)</th></tr></thead>
+              <tbody>
+                <tr><td>w/o CCA</td><td>8.16 ± 0.07</td><td>3.33 ± 0.16</td></tr>
+                <tr><td>Noise only</td><td>8.10 ± 0.11</td><td>3.75 ± 0.17</td></tr>
+                <tr><td>L<sub>cf</sub> only</td><td>8.71 ± 0.13</td><td>5.39 ± 0.21</td></tr>
+                <tr><td>Load balancing</td><td>–</td><td>3.95 ± 0.18</td></tr>
+                <tr class="ours"><td>Full CCA</td><td>9.98 ± 0.28</td><td>5.91 ± 0.22</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="column is-half">
+          <div class="results-table-wrapper">
+            <table class="results-table compact">
+              <thead><tr><th>Expert pool (NYUD-v2)</th><th>Params</th><th>MACs</th><th>∆E%</th></tr></thead>
+              <tbody>
+                <tr class="ours"><td>SAM + DINOv2 + V-JEPA 2.1</td><td>386M</td><td>538G</td><td>9.74</td></tr>
+                <tr><td>SAM + DINOv2 + Depth Anything v2</td><td>386M</td><td>538G</td><td>9.66</td></tr>
+                <tr><td>All four experts</td><td>506M</td><td>693G</td><td>10.17</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">∆E uses each pool's own best-expert oracle. A larger pool improves all NYUD-v2 tasks over the default.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Routing analysis -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">How Does COVE Route?</h2>
+      <div class="columns side-by-side is-vcentered">
+        <div class="column is-half">
+          <img src="assets/figures/routing_dynamics.png" alt="Composer routing weights over training with and without CCA" loading="lazy">
+          <p class="figure-caption">(a) Composer routing dynamics on NYUD-v2 (mean ± SD over seeds). Solid: with CCA. Dashed: without CCA.</p>
+        </div>
+        <div class="column is-half">
+          <img src="assets/figures/routing_spatial.png" alt="Candidate features, per-token routing weights, and dominant candidates on PASCAL-Context" loading="lazy">
+          <p class="figure-caption">(b) Candidate features, per-token routing weights, and dominant candidates on PASCAL-Context.</p>
+        </div>
+      </div>
+      <div class="content">
+        <ul>
+          <li><b>CCA prevents composer starvation.</b> Without it, composite candidates stay suppressed. With it, segmentation and depth recover composite utilization after early suppression, while boundary remains raw-expert-dominated.</li>
+          <li><b>Routing is task-conditioned and spatially adaptive.</b> The same image yields different dominant candidates per task, shifting between contours and interiors within each task.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Qualitative -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">Qualitative Comparison</h2>
+      <div class="figure-block">
+        <img src="assets/figures/qualitative.svg" alt="Qualitative comparison with MLoRE and SAK on PASCAL-Context and NYUD-v2" loading="lazy">
+        <p class="figure-caption">Comparison with MLoRE and SAK on PASCAL-Context (left) and NYUD-v2 (right). COVE produces sharper and more consistent predictions across tasks.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Takeaways -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">Takeaways</h2>
+      <div class="content">
+        <ol class="takeaway-list">
+          <li><b>Orchestration is a viable alternative to backbone adaptation.</b> With every expert frozen, COVE matches or surpasses trainable ViT-L methods on most tasks.</li>
+          <li><b>Composite candidates matter.</b> Pairwise Synergy Composers expand the pool beyond expert selection, and the router uses them where they help.</li>
+          <li><b>Credit should follow contribution, not utilization.</b> Counterfactual supervision outperforms load balancing, uniform targets, and entropy regularization in the frozen-expert setting.</li>
+        </ol>
+        <p class="is-size-6">
+          <b>Practical cost and limitations.</b> COVE has 126M / 145M trainable and 260M frozen parameters (NYUD-v2 / PASCAL-Context).
+          On eight RTX A5000 GPUs, CCA adds 24% / 19.2% training time and no inference cost. At bf16 and 512×512 on PASCAL-Context,
+          COVE has higher batch-1 latency than SAK (111 vs. 86 ms) but higher batch-32 throughput (18.85 vs. 13.24 images/s).
+          COVE is bounded by the representations in its expert pool. Pairwise composition grows quadratically with the number of experts,
+          and higher-order interactions are not modeled explicitly.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <div class="bibtex-header">
+        <h2 class="title">BibTeX</h2>
+        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+          <i class="fas fa-copy"></i>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre id="bibtex-code"><code>@inproceedings{han2027cove,
+  title     = {Learning to Orchestrate Vision Foundation Models for Multi-Task Dense Prediction},
+  author    = {Donghyun Han and Yuseok Bae and Jung Uk Kim and Hyung-Il Kim},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</code></pre>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content has-text-centered">
+            <p>
+              This work was supported by IITP and NRF grants funded by the Korean government (MSIT), and by the ETRI grant
+              funded by the Korean government (26CB1200).
+            </p>
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a>,
+              adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+              This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
