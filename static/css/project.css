@@ -164,9 +164,23 @@ table.results-table.compact td:first-child {
 }
 
 .venue {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
   margin-top: 1rem;
   font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+.publication-authors a.venue,
+.publication-authors a.venue:hover {
+  color: var(--text-primary) !important;
+  text-decoration: none;
+}
+
+.venue-logo {
+  height: 2.6rem;
+  width: auto;
 }
 
 .side-by-side > .column {
