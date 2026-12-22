@@ -1,5 +1,10 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/figures/thumbnail_dark.png">
+  <img src="assets/figures/thumbnail_light.png" alt="COVE: Composition and Orchestration of Vision Experts" width="80%">
+</picture>
+
 # Learning to Orchestrate Vision Foundation Models for Multi-Task Dense Prediction
 
 **[Donghyun Han](https://donghyun99.github.io/cv/)**<sup>1</sup>, **Yuseok Bae**<sup>1</sup>, **Jung Uk Kim**<sup>2\*</sup>, **Hyung-Il Kim**<sup>3\*</sup>
