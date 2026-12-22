@@ -28,7 +28,7 @@ representations that vision foundation models already provide? **COVE** (**C**om
 their features.
 
 <p align="center">
-  <img src="assets/figures/teaser.svg" alt="Complementary strengths of frozen VFM experts across dense tasks" width="100%">
+  <img src="assets/figures/teaser.svg" alt="Complementary strengths of frozen VFM experts across dense tasks" width="60%">
 </p>
 <p align="center"><sub>Frozen VFMs have complementary strengths across dense tasks. COVE surpasses every expert on every task on both datasets while training only orchestration and prediction modules.</sub></p>
 
