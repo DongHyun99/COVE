@@ -167,6 +167,17 @@ Ablations (Tables 3 and 5):
 
 `bash scripts/ablations.sh` runs the full NYUD-v2 set.
 
+### 🖼️ Predict on your own images
+
+No dataset is needed. `--input` takes image files or directories:
+
+```bash
+uv run python -m cove.predict --checkpoint hf://Donghyun99/COVE/pascal --input image.jpg --output predictions/
+```
+
+Each image gets a folder `predictions/<image name>/` with one PNG per task at the original resolution and an
+`overview.png` that shows them side by side. Add `--save-npy` to also save the prediction values.
+
 ### 🧪 Test
 
 A PASCAL-Context checkpoint retrained with this code is on the
@@ -206,6 +217,7 @@ cove/
   data/            NYUD-v2 / PASCAL-Context datasets and augmentation
   train.py         DDP training
   evaluate.py      evaluation
+  predict.py       prediction on image files
 scripts/           setup / train / evaluate / ablations
 tools/             checkpoint conversion from the internal pre-release code base
 ```
