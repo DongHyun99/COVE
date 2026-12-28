@@ -73,7 +73,8 @@ def evaluate(model, experts, loader, instructions, config, device, autocast, sav
 
 def main():
     p = argparse.ArgumentParser(description="Evaluate a COVE checkpoint on the validation split")
-    p.add_argument("--checkpoint", required=True)
+    p.add_argument("--checkpoint", required=True,
+                   help=".pt file, release directory, or hf://<user>/<repo>/<folder>")
     p.add_argument("--data-root", default="/data1/MTL")
     p.add_argument("--batch-size", type=int, default=4)
     p.add_argument("--workers", type=int, default=6)
@@ -81,7 +82,7 @@ def main():
     p.add_argument("--weights", choices=["ema", "model"], default="ema",
                    help="evaluate the EMA weights (default) or the raw model weights of a training checkpoint")
     p.add_argument("--save-dir", default=None, help="dump post-processed predictions as .npy (single process)")
-    p.add_argument("--output", default=None, help="metrics JSON (default: next to the checkpoint)")
+    p.add_argument("--output", default=None, help="metrics JSON (default: next to the checkpoint; working directory for hf://)")
     args = p.parse_args()
 
     device = utils.setup_distributed()
@@ -110,7 +111,12 @@ def main():
         print(f"[COVE] {config.dataset} val ({len(dataset)} images) checkpoint={args.checkpoint}")
         for task, (name, value, _) in results.items():
             print(f"  {task:24s} {name:5s} {value:.4f}")
-        output = args.output or os.path.splitext(args.checkpoint)[0] + "_metrics.json"
+        if args.output:
+            output = args.output
+        elif args.checkpoint.startswith("hf://"):
+            output = args.checkpoint.removeprefix("hf://").strip("/").replace("/", "_") + "_metrics.json"
+        else:
+            output = os.path.splitext(args.checkpoint.rstrip("/"))[0] + "_metrics.json"
         with open(output, "w") as f:
             json.dump({"checkpoint": args.checkpoint, "weights": args.weights, "val_loss": val_loss,
                        "results": {t: {"metric": n, "value": v} for t, (n, v, _) in results.items()}}, f, indent=2)

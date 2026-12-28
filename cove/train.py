@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import math
 import os
 import time
 
@@ -94,6 +95,16 @@ def make_loader(config, args, split):
                         num_workers=args.workers, pin_memory=True, drop_last=train,
                         persistent_workers=args.workers > 0)
     return loader, sampler
+
+
+def aggregate_score(results) -> float:
+    """Mean signed log-metric over tasks (higher is better).
+
+    Differences between epochs approximate the average relative improvement (Delta_m), without
+    needing per-task reference scores.
+    """
+    logs = [math.log(max(v, 1e-8)) * (1 if higher else -1) for _, v, higher in results.values()]
+    return sum(logs) / len(logs)
 
 
 def main():
@@ -231,7 +242,7 @@ def main():
                         wandb_run.log({"val/loss": val_loss, **{f"val/{t}_{n}": v for t, (n, v, _) in results.items()}},
                                       step=step)
                 # Best checkpoints store the evaluated EMA weights only.
-                candidates = {"best": (val_loss, False)}
+                candidates = {"best": (aggregate_score(results), True)}
                 candidates.update({f"best_{t}": (v, higher) for t, (_, v, higher) in results.items()})
                 for name, (value, higher) in candidates.items():
                     prev = best.get(name)

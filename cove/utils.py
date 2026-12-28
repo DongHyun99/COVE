@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import math
 import os
 import random
@@ -11,6 +12,8 @@ from contextlib import contextmanager
 import numpy as np
 import torch
 import torch.distributed as dist
+from huggingface_hub import snapshot_download
+from safetensors.torch import load_file, save_file
 
 from cove.config import COVEConfig
 
@@ -196,7 +199,25 @@ def save_checkpoint(path, model, config: COVEConfig, step: int, epoch: int, opti
     torch.save(state, path)
 
 
-def load_checkpoint(path, map_location="cpu") -> dict:
+def export_release(state: dict, out_dir: str):
+    """Write a released checkpoint: ``config.json`` + ``model.safetensors`` (trainable modules only)."""
+    os.makedirs(out_dir, exist_ok=True)
+    weights = {k: v.contiguous() for k, v in state["model"].items()}
+    save_file(weights, os.path.join(out_dir, "model.safetensors"), metadata={"format": "pt"})
+    with open(os.path.join(out_dir, "config.json"), "w") as f:
+        json.dump(state["config"], f, indent=2)
+
+
+def load_checkpoint(path: str, map_location="cpu") -> dict:
+    """Load a training ``.pt`` file, a release directory, or ``hf://<user>/<repo>/<folder>``."""
+    if path.startswith("hf://"):
+        user, repo, folder = path.removeprefix("hf://").strip("/").split("/", 2)
+        root = snapshot_download(f"{user}/{repo}", allow_patterns=[f"{folder}/*"])
+        path = os.path.join(root, folder)
+    if os.path.isdir(path):
+        with open(os.path.join(path, "config.json")) as f:
+            config = json.load(f)
+        return {"config": config, "model": load_file(os.path.join(path, "model.safetensors"), device=map_location)}
     return torch.load(path, map_location=map_location, weights_only=False)
 
 

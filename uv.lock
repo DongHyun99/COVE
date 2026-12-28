@@ -107,8 +107,10 @@ version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "einops" },
+    { name = "huggingface-hub" },
     { name = "numpy" },
     { name = "pillow" },
+    { name = "safetensors" },
     { name = "scipy" },
     { name = "torch" },
     { name = "torchvision" },
@@ -125,8 +127,10 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "einops", specifier = ">=0.8" },
+    { name = "huggingface-hub", specifier = ">=1.0" },
     { name = "numpy", specifier = ">=2.0" },
     { name = "pillow", specifier = ">=11.0" },
+    { name = "safetensors", specifier = ">=0.5" },
     { name = "scipy", specifier = ">=1.14" },
     { name = "torch", specifier = "==2.12.*", index = "https://download.pytorch.org/whl/cu130" },
     { name = "torchvision", specifier = "==0.27.*", index = "https://download.pytorch.org/whl/cu130" },

@@ -149,7 +149,7 @@ bash scripts/train.sh NYUD --resume runs/<run>/last.pt    # continue an interrup
 
 Each run writes `config.json` and the following checkpoints to `runs/<run-name>_<timestamp>/`:
 
-- `best.pt`: lowest validation loss
+- `best.pt`: best aggregate multi-task score (mean signed log-metric over tasks)
 - `best_<task>.pt`: best metric for each task
 - `final.pt`
 - `last.pt`: full training state, used for resuming
@@ -168,6 +168,15 @@ Ablations (Tables 3 and 5):
 `bash scripts/ablations.sh` runs the full NYUD-v2 set.
 
 ### 🧪 Test
+
+A PASCAL-Context checkpoint retrained with this code is on the
+[Hugging Face Hub](https://huggingface.co/Donghyun99/COVE):
+
+```bash
+bash scripts/evaluate.sh hf://Donghyun99/COVE/pascal
+```
+
+Your own runs:
 
 ```bash
 bash scripts/evaluate.sh runs/<run>/best.pt                     # -> runs/<run>/best_metrics.json
