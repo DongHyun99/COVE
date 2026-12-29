@@ -175,15 +175,18 @@ No dataset is needed. `--input` takes image files or directories:
 uv run python -m cove.predict --checkpoint hf://Donghyun99/COVE/pascal --input image.jpg --output predictions/
 ```
 
+Use `hf://Donghyun99/COVE/nyud` for the NYUD-v2 model (indoor scenes, with depth).
+
 Each image gets a folder `predictions/<image name>/` with one PNG per task at the original resolution and an
 `overview.png` that shows them side by side. Add `--save-npy` to also save the prediction values.
 
 ### 🧪 Test
 
-A PASCAL-Context checkpoint retrained with this code is on the
+NYUD-v2 and PASCAL-Context checkpoints retrained with this code are on the
 [Hugging Face Hub](https://huggingface.co/Donghyun99/COVE):
 
 ```bash
+bash scripts/evaluate.sh hf://Donghyun99/COVE/nyud
 bash scripts/evaluate.sh hf://Donghyun99/COVE/pascal
 ```
 
